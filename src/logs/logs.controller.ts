@@ -4,23 +4,23 @@ import { CreateLogDTO } from './dtos/logs.dto';
 
 @Controller('logs')
 export class LogsController {
-    constructor(private logService: LogsService) { }
+  constructor(private logService: LogsService) {}
 
-    @Get('list')
-    listLogs() {
-        return this.logService.listLogs()
-    }
+  @Get('list')
+  listLogs() {
+    return this.logService.listLogs();
+  }
 
-    @Get('create')
-    createLog(@Body() body: any) {
-        return this.logService.createLog(body)
-    }
+  @Get('create')
+  createLog(@Body() body: CreateLogDTO) {
+    return this.logService.createLog(body);
+  }
 
-    // @Post('batch')
-    // async createBatch(
-    //     @Body(new ParseArrayPipe({ items: CreateLogDTO }))
-    //     body: CreateLogDTO[],
-    // ) {
-    //     return this.logService.createLogsBatch(body);
-    // }
+  @Post('batch')
+  async createBatch(
+    @Body(new ParseArrayPipe({ items: CreateLogDTO }))
+    body: CreateLogDTO[],
+  ) {
+    return this.logService.createLogsBatch(body);
+  }
 }

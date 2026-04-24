@@ -2,43 +2,49 @@ import { Body, Injectable } from '@nestjs/common';
 import { CreateLogDTO } from './dtos/logs.dto';
 import { KnexService } from '../database/database.service';
 import { create_id } from '../libs/utils';
+import { GetLogOutput, ListLogsOutput } from './types/logs.types';
 
 @Injectable()
 export class LogsService {
-    constructor(
-        private Knex: KnexService
-    ) { }
+    constructor(private Knex: KnexService) { }
 
-    async listLogs() {
-        const logs = await this.Knex.conn("logs_audit").select("*")
-        return logs
+    async listLogs(): Promise<GetLogOutput[]> {
+        const logs: GetLogOutput[] = await this.Knex.conn('logs_audit as l').select('l.*');
+        return logs;
     }
 
-    async createLog(body: any) {
-        // const { pathname, method, status_code, duration, started_at } = body
-
+    async createLog({
+        pathname,
+        method,
+        status_code,
+        duration,
+        started_at,
+    }: CreateLogDTO): Promise<ListLogsOutput[]> {
         const data = {
             id: create_id(),
-            pathname: "/teste",
-            method: "POST",
-            statusCode: 200,
-            duration: 200,
-            started_at: '2026-04-23T23:33:09.123Z'
-        }
+            pathname,
+            method,
+            status_code,
+            duration,
+            started_at,
+        };
 
-        const log = await this.Knex.conn("logs_audit").insert(data).returning('*')
-        return log
+        const log: ListLogsOutput[] = await this.Knex.conn('logs_audit as l')
+            .insert(data)
+            .returning('l.id');
+        return log;
     }
 
-    // async createLogsBatch(body: CreateLogDTO[]) {
-    //     return this.prisma.log.createMany({
-    //         data: body.map(log => ({
-    //             pathname: log.pathname,
-    //             method: log.method,
-    //             statusCode: log.status_code,
-    //             duration: log.duration,
-    //             startedAt: log.started_at
-    //         })),
-    //     });
-    // }
+    async createLogsBatch(body: CreateLogDTO[]) {
+        const logs_batch = body.map((log) => ({
+            id: create_id(),
+            ...log,
+        }));
+        const CHUNK_SIZE = 3;
+
+        const logs = await this.Knex.conn
+            .batchInsert('logs_audit', logs_batch, CHUNK_SIZE)
+            .returning('*');
+        return logs;
+    }
 }
