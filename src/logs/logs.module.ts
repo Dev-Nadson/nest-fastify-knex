@@ -4,8 +4,8 @@ import { LogsService } from './logs.service';
 import { KnexService } from '../database/database.service';
 
 @Module({
-    imports: [],
-    controllers: [LogsController],
-    providers: [KnexService, LogsService],
+  imports: [],
+  controllers: [LogsController],
+  providers: [KnexService, LogsService],
 })
-export class LogsModule { }
+export class LogsModule {}

@@ -4,13 +4,13 @@ import config from '../../knexfile';
 
 @Injectable()
 export class KnexService implements OnModuleDestroy {
-    public readonly conn: Knex;
+  public readonly conn: Knex;
 
-    constructor() {
-        this.conn = knex(config);
-    }
+  constructor() {
+    this.conn = knex(config);
+  }
 
-    async onModuleDestroy() {
-        await this.conn.destroy();
-    }
+  async onModuleDestroy() {
+    await this.conn.destroy();
+  }
 }
